@@ -836,3 +836,104 @@ footer > small {
         scroll-behavior: auto !important;
     }
 }
+
+/* ANIVERSE WATCH THEATRE */
+
+.watch-section {
+    background:
+        radial-gradient(ellipse at center, #36135c33, transparent 70%);
+}
+
+.watch-container {
+    background: #11182a;
+    border: 1px solid #a855f755;
+    border-radius: 15px;
+    padding: 25px;
+    min-height: 300px;
+    box-shadow: 0 0 35px #9333ea18;
+}
+
+.watch-placeholder {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 15px;
+}
+
+.watch-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: white;
+    font-size: 25px;
+    background: linear-gradient(120deg, #9333ea, #0891b2);
+    box-shadow: 0 0 30px #9333ea66;
+}
+
+.watch-placeholder h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+}
+
+.watch-placeholder p {
+    color: var(--muted);
+    font-size: 12px;
+    max-width: 450px;
+    line-height: 1.8;
+}
+
+.watch-player {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #050711;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.watch-player iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.watch-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.watch-links a {
+    padding: 11px 17px;
+    border-radius: 7px;
+    background: linear-gradient(100deg, #9333ea, #0891b2);
+    color: white;
+    font-size: 12px;
+}
+
+.watch-episodes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.watch-episodes a {
+    padding: 13px;
+    background: #ffffff08;
+    border: 1px solid #ffffff18;
+    border-radius: 8px;
+    font-size: 12px;
+    color: white;
+}
+
+.watch-episodes a:hover,
+.watch-links a:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 15px #06b6d455;
+}
