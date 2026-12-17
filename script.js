@@ -5,15 +5,25 @@ let currentPage = 1;
 let currentGenre = "";
 let currentSearch = "";
 let discoverAnime = [];
-let watchlist = JSON.parse(
-    localStorage.getItem("aniverse-watchlist") || "[]"
-);
+
+let watchlist = [];
+
+try {
+    watchlist = JSON.parse(
+        localStorage.getItem("aniverse-watchlist") || "[]"
+    );
+    if (!Array.isArray(watchlist)) watchlist = [];
+} catch {
+    watchlist = [];
+}
+
+window.animeCache = {};
 
 const trendingGrid = document.getElementById("trendingGrid");
 const discoverGrid = document.getElementById("discoverGrid");
 const watchlistGrid = document.getElementById("watchlistGrid");
+const loadMoreBtn = document.getElementById("loadMore");
 
-// SAFE TEXT
 function escapeHTML(value = "") {
     return String(value).replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -27,47 +37,57 @@ function escapeHTML(value = "") {
 function cleanDescription(value = "") {
     const temp = document.createElement("div");
     temp.innerHTML = value;
-    return temp.textContent || temp.innerText || "";
+    return temp.textContent || "";
+}
+
+// CACHE ANIME
+function cacheAnime(data) {
+    data.forEach(anime => {
+        window.animeCache[anime.id] = anime;
+    });
 }
 
 // API REQUEST
-async function getAnime(page = 1, search = "", genre = "", sort = "POPULARITY_DESC") {
-
+async function getAnime(
+    page = 1,
+    search = "",
+    genre = "",
+    sort = "POPULARITY_DESC"
+) {
     const query = `
-    query ($page: Int, $search: String, $genre: String, $sort: [MediaSort]) {
-        Page(page: $page, perPage: 10) {
-            media(
-                type: ANIME,
-                search: $search,
-                genre_in: $genre,
-                sort: $sort
-            ) {
-                id
-                title {
-                    english
-                    romaji
+        query (
+            $page: Int,
+            $search: String,
+            $genre: [String],
+            $sort: [MediaSort]
+        ) {
+            Page(page: $page, perPage: 10) {
+                media(
+                    type: ANIME,
+                    search: $search,
+                    genre_in: $genre,
+                    sort: $sort
+                ) {
+                    id
+                    title {
+                        english
+                        romaji
+                    }
+                    coverImage {
+                        extraLarge
+                        large
+                    }
+                    averageScore
+                    episodes
+                    seasonYear
+                    format
+                    genres
+                    description(asHtml: false)
+                    status
                 }
-                coverImage {
-                    extraLarge
-                    large
-                }
-                averageScore
-                episodes
-                seasonYear
-                format
-                genres
-                description(asHtml: false)
-                status
             }
         }
-    }`;
-
-    const variables = {
-        page,
-        search: search || null,
-        genre: genre ? [genre] : null,
-        sort: [sort]
-    };
+    `;
 
     try {
         const response = await fetch(API, {
@@ -78,12 +98,17 @@ async function getAnime(page = 1, search = "", genre = "", sort = "POPULARITY_DE
             },
             body: JSON.stringify({
                 query,
-                variables
+                variables: {
+                    page,
+                    search: search || null,
+                    genre: genre ? [genre] : null,
+                    sort: [sort]
+                }
             })
         });
 
         if (!response.ok) {
-            throw new Error("API request failed");
+            throw new Error(`API Error: ${response.status}`);
         }
 
         const result = await response.json();
@@ -92,96 +117,113 @@ async function getAnime(page = 1, search = "", genre = "", sort = "POPULARITY_DE
             throw new Error(result.errors[0].message);
         }
 
-        return result.data.Page.media || [];
+        const anime = result.data.Page.media || [];
+
+        cacheAnime(anime);
+
+        return anime;
 
     } catch (error) {
-        console.error("Anime API:", error);
+        console.error("ANIVERSE API:", error);
         return null;
     }
 }
 
 // ANIME CARD
 function createCard(anime) {
+    const title = anime.title?.english ||
+        anime.title?.romaji || "Unknown Anime";
 
-    const title = anime.title.english ||
-                  anime.title.romaji ||
-                  "Unknown Anime";
+    const image = anime.coverImage?.large ||
+        anime.coverImage?.extraLarge || "";
 
-    const saved = watchlist.some(item => item.id === anime.id);
+    const saved = watchlist.some(
+        item => item.id === anime.id
+    );
 
     return `
-    <article class="anime-card"
-        data-id="${anime.id}"
-        onclick="showDetails(${anime.id})">
+        <article class="anime-card"
+            data-id="${anime.id}"
+            onclick="showDetails(${anime.id})">
 
-        <div class="poster-wrap">
+            <div class="poster-wrap">
+                <img class="poster"
+                    src="${escapeHTML(image)}"
+                    alt="${escapeHTML(title)}"
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='https://placehold.co/300x400/11182a/a855f7?text=ANIVERSE'">
 
-            <img class="poster"
-                src="${escapeHTML(anime.coverImage.large)}"
-                alt="${escapeHTML(title)}"
-                loading="lazy">
+                <span class="score">
+                    ★ ${anime.averageScore || "N/A"}
+                </span>
 
-            <span class="score">
-                ★ ${anime.averageScore || "N/A"}
-            </span>
+                <button class="fav-btn ${saved ? "saved" : ""}"
+                    onclick="event.stopPropagation();toggleFavorite(${anime.id})">
+                    ${saved ? "♥" : "♡"}
+                </button>
+            </div>
 
-            <button class="fav-btn ${saved ? "saved" : ""}"
-                onclick="event.stopPropagation(); toggleFavorite(${anime.id})"
-                aria-label="Add to watchlist">
-                ${saved ? "♥" : "♡"}
-            </button>
-
-        </div>
-
-        <div class="anime-info">
-            <h3>${escapeHTML(title)}</h3>
-            <p>${escapeHTML(anime.format || "ANIME")} ·
-            ${anime.seasonYear || "N/A"}</p>
-        </div>
-
-    </article>`;
+            <div class="anime-info">
+                <h3>${escapeHTML(title)}</h3>
+                <p>
+                    ${escapeHTML(anime.format || "ANIME")}
+                    · ${anime.seasonYear || "N/A"}
+                </p>
+            </div>
+        </article>
+    `;
 }
 
-// LOAD TRENDING
+// TRENDING
 async function loadTrending() {
-
     trendingGrid.innerHTML =
         '<p class="loading">Loading trending anime...</p>';
 
-    const data = await getAnime(1, "", "", "TRENDING_DESC");
+    const data = await getAnime(
+        1, "", "", "TRENDING_DESC"
+    );
 
     if (!data) {
         trendingGrid.innerHTML =
-            '<p class="empty">Unable to load anime. Please refresh.</p>';
+            '<p class="empty">Unable to load anime. Refresh and try again.</p>';
         return;
     }
 
     trendingGrid.innerHTML = data.map(createCard).join("");
 }
 
-// LOAD DISCOVER
+// DISCOVER
 async function loadDiscover(append = false) {
-
     if (!append) {
         currentPage = 1;
         discoverGrid.innerHTML =
             '<p class="loading">Finding anime...</p>';
     } else {
-        currentPage++;
+        loadMoreBtn.disabled = true;
+        loadMoreBtn.textContent = "Loading...";
     }
 
+    const requestedPage = append ? currentPage + 1 : 1;
+
     const data = await getAnime(
-        currentPage,
+        requestedPage,
         currentSearch,
         currentGenre,
         "POPULARITY_DESC"
     );
 
+    loadMoreBtn.disabled = false;
+    loadMoreBtn.textContent = "Load More Anime +";
+
     if (!data) {
-        discoverGrid.innerHTML =
-            '<p class="empty">Unable to load anime. Try again.</p>';
+        if (!append) {
+            discoverGrid.innerHTML =
+                '<p class="empty">Unable to load anime. Try again.</p>';
+        }
         return;
     }
+
+    currentPage = requestedPage;
 
     if (!append) {
         discoverAnime = data;
@@ -194,12 +236,12 @@ async function loadDiscover(append = false) {
         );
     }
 
-    document.getElementById("loadMore").style.display =
-        data.length ? "block" : "none";
+    loadMoreBtn.style.display =
+        data.length === 10 ? "block" : "none";
 
     if (!data.length && !append) {
         discoverGrid.innerHTML =
-            '<p class="empty">No anime found. Try another search!</p>';
+            '<p class="empty">No anime found!</p>';
     }
 }
 
@@ -218,50 +260,34 @@ document.getElementById("searchInput").addEventListener("keydown", e => {
 
 // GENRE FILTER
 document.querySelectorAll(".genre-btn").forEach(button => {
-
     button.addEventListener("click", () => {
-
         document.querySelectorAll(".genre-btn")
             .forEach(btn => btn.classList.remove("active"));
 
         button.classList.add("active");
+        currentGenre = button.dataset.genre || "";
 
-        currentGenre = button.dataset.genre;
         loadDiscover();
     });
-
 });
 
 // LOAD MORE
-document.getElementById("loadMore").addEventListener("click", () => {
+loadMoreBtn.addEventListener("click", () => {
     loadDiscover(true);
 });
 
 // WATCHLIST
 function toggleFavorite(id) {
+    const anime = window.animeCache[id];
 
-    const anime = [...discoverAnime];
+    if (!anime) return;
 
-    const card = document.querySelector(
-        `.anime-card[data-id="${id}"]`
-    );
+    const exists = watchlist.some(item => item.id === id);
 
-    let selected = watchlist.find(item => item.id === id);
-
-    if (selected) {
+    if (exists) {
         watchlist = watchlist.filter(item => item.id !== id);
     } else {
-        const existingAnime = anime.find(item => item.id === id);
-
-        if (existingAnime) {
-            watchlist.push(existingAnime);
-        } else {
-            // Search currently rendered cards is not required;
-            // details can add the selected anime separately.
-            const cached = window.animeCache?.[id];
-
-            if (cached) watchlist.push(cached);
-        }
+        watchlist.push(anime);
     }
 
     localStorage.setItem(
@@ -269,106 +295,126 @@ function toggleFavorite(id) {
         JSON.stringify(watchlist)
     );
 
-    if (card) {
-        const btn = card.querySelector(".fav-btn");
-
-        if (btn) {
-            btn.classList.toggle("saved", !selected);
-            btn.textContent = selected ? "♡" : "♥";
-        }
-    }
-
+    renderAllCards();
     renderWatchlist();
+
+    const modal = document.getElementById("animeModal");
+
+    if (modal.classList.contains("active")) {
+        showDetails(id);
+    }
 }
 
-// CACHE API DATA FOR WATCHLIST
-window.animeCache = {};
+// REFRESH CARD HEARTS
+function renderAllCards() {
+    document.querySelectorAll(".anime-card").forEach(card => {
+        const id = Number(card.dataset.id);
+        const button = card.querySelector(".fav-btn");
 
-function cacheAnime(data) {
-    data.forEach(anime => {
-        window.animeCache[anime.id] = anime;
+        if (!button) return;
+
+        const saved = watchlist.some(item => item.id === id);
+
+        button.classList.toggle("saved", saved);
+        button.textContent = saved ? "♥" : "♡";
     });
 }
 
 // DETAILS MODAL
-async function showDetails(id) {
-
-    const modal = document.getElementById("animeModal");
-    const body = document.getElementById("modalBody");
-
-    const anime = window.animeCache?.[id];
+function showDetails(id) {
+    const anime = window.animeCache[id];
 
     if (!anime) return;
 
-    const title = anime.title.english ||
-                  anime.title.romaji ||
-                  "Unknown Anime";
+    const title = anime.title?.english ||
+        anime.title?.romaji || "Unknown Anime";
+
+    const image = anime.coverImage?.extraLarge ||
+        anime.coverImage?.large || "";
 
     const saved = watchlist.some(item => item.id === id);
 
+    const body = document.getElementById("modalBody");
+
     body.innerHTML = `
         <div class="modal-detail">
-            <img src="${escapeHTML(anime.coverImage.extraLarge)}"
-                 alt="${escapeHTML(title)}">
+
+            <img src="${escapeHTML(image)}"
+                alt="${escapeHTML(title)}"
+                onerror="this.onerror=null;this.src='https://placehold.co/300x400/11182a/a855f7?text=ANIVERSE'">
 
             <div class="modal-text">
+
                 <span class="eyebrow">ANIME DISCOVERY</span>
 
                 <h2>${escapeHTML(title)}</h2>
 
                 <p>★ ${anime.averageScore || "N/A"} / 100</p>
 
-                <p>${anime.episodes || "?"} Episodes ·
-                ${escapeHTML(anime.format || "ANIME")} ·
-                ${anime.seasonYear || "N/A"}</p>
-
-                <p class="genre-text">
-                    ${anime.genres.map(escapeHTML).join(" • ")}
+                <p>
+                    ${anime.episodes || "?"} Episodes ·
+                    ${escapeHTML(anime.format || "ANIME")} ·
+                    ${anime.seasonYear || "N/A"}
                 </p>
 
-                <p>${escapeHTML(
-                    cleanDescription(anime.description)
-                ).slice(0, 650) || "No description available."}</p>
+                <p class="genre-text">
+                    ${(anime.genres || []).map(escapeHTML).join(" • ")}
+                </p>
+
+                <p>
+                    ${escapeHTML(
+                        cleanDescription(anime.description)
+                    ).slice(0, 650) || "No description available."}
+                </p>
 
                 <button class="modal-fav"
-                    onclick="toggleFavorite(${id}); showDetails(${id})">
+                    onclick="toggleFavorite(${id})">
                     ${saved ? "♥ Remove from Watchlist" : "♡ Add to Watchlist"}
                 </button>
+
             </div>
         </div>
     `;
 
+    const modal = document.getElementById("animeModal");
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
 }
 
 // WATCHLIST DISPLAY
 function renderWatchlist() {
-
     if (!watchlist.length) {
         watchlistGrid.innerHTML =
             '<p class="empty">Your watchlist is waiting for anime! ♡</p>';
         return;
     }
 
+    watchlist.forEach(anime => {
+        window.animeCache[anime.id] = anime;
+    });
+
     watchlistGrid.innerHTML = watchlist.map(createCard).join("");
 }
 
 // MODAL CLOSE
-document.getElementById("closeModal").addEventListener("click", closeModal);
+function closeModal() {
+    document.getElementById("animeModal")
+        .classList.remove("active");
 
-document.getElementById("animeModal").addEventListener("click", e => {
-    if (e.target.id === "animeModal") closeModal();
-});
+    document.body.style.overflow = "";
+}
+
+document.getElementById("closeModal")
+    .addEventListener("click", closeModal);
+
+document.getElementById("animeModal")
+    .addEventListener("click", e => {
+        if (e.target.id === "animeModal") closeModal();
+    });
 
 document.addEventListener("keydown", e => {
     if (e.key === "Escape") closeModal();
 });
-
-function closeModal() {
-    document.getElementById("animeModal").classList.remove("active");
-    document.body.style.overflow = "";
-}
 
 // MOBILE MENU
 document.getElementById("menuBtn").addEventListener("click", () => {
@@ -381,24 +427,25 @@ document.querySelectorAll("nav a").forEach(link => {
     });
 });
 
-// MOUSE ANIMATION
+// MOUSE EFFECTS
 const cursor = document.querySelector(".cursor-glow");
 const mouseLight = document.querySelector(".mouse-light");
 
 let lastParticle = 0;
 
-if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-
+if (
+    cursor &&
+    mouseLight &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches
+) {
     document.addEventListener("pointermove", e => {
-
         cursor.style.left = e.clientX + "px";
         cursor.style.top = e.clientY + "px";
 
         mouseLight.style.left = e.clientX + "px";
         mouseLight.style.top = e.clientY + "px";
 
-        if (Date.now() - lastParticle > 30) {
-
+        if (Date.now() - lastParticle > 50) {
             const particle = document.createElement("div");
             particle.className = "mouse-particle";
 
@@ -416,6 +463,11 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
 
 // INITIALIZE
 async function initialize() {
+    trendingGrid.innerHTML =
+        '<p class="loading">Loading trending anime...</p>';
+
+    discoverGrid.innerHTML =
+        '<p class="loading">Preparing anime collection...</p>';
 
     const [trending, discover] = await Promise.all([
         getAnime(1, "", "", "TRENDING_DESC"),
@@ -423,7 +475,6 @@ async function initialize() {
     ]);
 
     if (trending) {
-        cacheAnime(trending);
         trendingGrid.innerHTML = trending.map(createCard).join("");
     } else {
         trendingGrid.innerHTML =
@@ -431,9 +482,11 @@ async function initialize() {
     }
 
     if (discover) {
-        cacheAnime(discover);
         discoverAnime = discover;
         discoverGrid.innerHTML = discover.map(createCard).join("");
+
+        loadMoreBtn.style.display =
+            discover.length === 10 ? "block" : "none";
     } else {
         discoverGrid.innerHTML =
             '<p class="empty">Could not load anime. Check your connection.</p>';
