@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nmega3853-art.github.io/project-3/sitemap.xml
