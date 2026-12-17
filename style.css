@@ -1,6 +1,3 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
-
 :root {
     --bg: #080b18;
     --panel: #11182a;
@@ -14,7 +11,15 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+html {
     scroll-behavior: smooth;
+}
+
+/* Sticky header (80px) must not hide section titles on anchor jumps */
+section[id] {
+    scroll-margin-top: 90px;
 }
 
 body {
@@ -34,6 +39,11 @@ button {
     cursor: pointer;
 }
 
+:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+}
+
 /* HEADER */
 
 header {
@@ -46,7 +56,8 @@ header {
     top: 0;
     z-index: 100;
     background: rgba(8,11,24,.88);
-    backdrop-filter: blur(18px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid #ffffff12;
 }
 
@@ -150,6 +161,7 @@ nav a:hover {
     background: linear-gradient(90deg, #c084fc, #06b6d4, #c084fc);
     background-size: 200%;
     color: transparent;
+    -webkit-background-clip: text;
     background-clip: text;
     animation: textFlow 4s linear infinite;
 }
@@ -192,8 +204,8 @@ nav a:hover {
 }
 
 .primary-btn:hover, .secondary-btn:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 0 30px #a855f799;
+    transform: translateY(-3px);
+    box-shadow: 0 0 15px #a855f755;
 }
 
 .hero-stats {
@@ -247,9 +259,23 @@ nav a:hover {
     border-radius: 50%;
 }
 
+/* small dot on each ring so the spin is actually visible */
+.orbit::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+}
+
 .orbit-one {
     transform: rotateX(65deg);
-    animation: rotate 8s linear infinite;
+    animation: orbitOne 8s linear infinite;
 }
 
 .orbit-two {
@@ -257,13 +283,18 @@ nav a:hover {
     height: 240px;
     border-color: #06b6d466;
     transform: rotateY(65deg);
-    animation: rotate 10s linear infinite reverse;
+    animation: orbitTwo 10s linear infinite reverse;
 }
 
-@keyframes rotate {
-    to {
-        transform: rotate(360deg);
-    }
+/* keep the 3D tilt while spinning (same transform functions in from/to) */
+@keyframes orbitOne {
+    from { transform: rotateX(65deg) rotate(0deg); }
+    to   { transform: rotateX(65deg) rotate(360deg); }
+}
+
+@keyframes orbitTwo {
+    from { transform: rotateY(65deg) rotate(0deg); }
+    to   { transform: rotateY(65deg) rotate(360deg); }
 }
 
 @keyframes float {
@@ -345,6 +376,10 @@ nav a:hover {
     font-size: 13px;
 }
 
+.search-box:focus-within {
+    border-color: var(--cyan);
+}
+
 .search-box button, .load-more {
     background: linear-gradient(100deg, #9333ea, #0891b2);
     color: white;
@@ -394,26 +429,16 @@ nav a:hover {
     border: 1px solid #ffffff10;
     border-radius: 10px;
     overflow: hidden;
-    transition: .35s;
     cursor: pointer;
-    animation: cardEnter .6s ease both;
-}
-
-@keyframes cardEnter {
-    from {
-        opacity: 0;
-        transform: translateY(25px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    transition:
+        transform .2s ease,
+        border-color .2s ease;
 }
 
 .anime-card:hover {
-    transform: translateY(-9px);
+    transform: translateY(-5px);
     border-color: var(--purple);
-    box-shadow: 0 12px 35px #9333ea33;
+    box-shadow: 0 8px 20px #9333ea22;
 }
 
 .poster {
@@ -421,7 +446,7 @@ nav a:hover {
     aspect-ratio: 3 / 4;
     object-fit: cover;
     display: block;
-    transition: .5s;
+    transition: transform .25s ease;
     background: #17132b;
 }
 
@@ -497,6 +522,11 @@ nav a:hover {
     box-shadow: 0 0 20px #9333ea66;
 }
 
+.load-more:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
 /* WATCHLIST */
 
 .watchlist-section {
@@ -548,12 +578,11 @@ nav a:hover {
     position: fixed;
     inset: 0;
     background: #03040ddd;
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     z-index: 1000;
     padding: 20px;
     overflow-y: auto;
-    align-items: center;
-    justify-content: center;
 }
 
 .modal.active {
@@ -564,6 +593,7 @@ nav a:hover {
     position: relative;
     width: 100%;
     max-width: 700px;
+    margin: auto; /* centers, and never cuts the top on small screens */
     padding: 30px;
     border: 1px solid #a855f766;
     border-radius: 15px;
@@ -627,6 +657,7 @@ nav a:hover {
 
 .modal-fav {
     padding: 11px 18px;
+    margin: 0 8px 8px 0;
     border: none;
     border-radius: 6px;
     color: white;
@@ -657,16 +688,15 @@ footer > small {
 
 .mouse-light {
     position: fixed;
-    width: 360px;
-    height: 360px;
+    width: 280px;
+    height: 280px;
     left: -500px;
     top: -500px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
     background: radial-gradient(
         circle,
-        #a855f735,
-        #06b6d420 40%,
+        #a855f725,
         transparent 70%
     );
     pointer-events: none;
@@ -681,9 +711,7 @@ footer > small {
     top: -50px;
     background: #c084fc;
     border-radius: 50%;
-    box-shadow:
-        0 0 15px #a855f7,
-        0 0 30px #06b6d4;
+    box-shadow: 0 0 12px #a855f7;
     pointer-events: none;
     z-index: 9999;
     transform: translate(-50%, -50%);
@@ -695,7 +723,6 @@ footer > small {
     height: 6px;
     border-radius: 50%;
     background: #06b6d4;
-    box-shadow: 0 0 12px #06b6d4;
     pointer-events: none;
     z-index: 9998;
     animation: particleFade .7s ease-out forwards;
@@ -723,9 +750,113 @@ footer > small {
     border-radius: 10px;
 }
 
+/* ANIVERSE WATCH THEATRE */
+
+.watch-section {
+    background:
+        radial-gradient(ellipse at center, #36135c33, transparent 70%);
+}
+
+.watch-container {
+    background: #11182a;
+    border: 1px solid #a855f755;
+    border-radius: 15px;
+    padding: 25px;
+    min-height: 300px;
+    box-shadow: 0 0 20px #9333ea12;
+}
+
+.watch-placeholder {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 15px;
+}
+
+.watch-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: white;
+    font-size: 25px;
+    background: linear-gradient(120deg, #9333ea, #0891b2);
+    box-shadow: 0 0 30px #9333ea66;
+}
+
+.watch-placeholder h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+}
+
+.watch-placeholder p {
+    color: var(--muted);
+    font-size: 12px;
+    max-width: 450px;
+    line-height: 1.8;
+}
+
+.watch-heading {
+    margin-bottom: 18px;
+}
+
+.watch-heading h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    margin-top: 8px;
+}
+
+.watch-subtitle {
+    font-size: 13px;
+    margin-top: 25px;
+}
+
+.watch-note {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 20px;
+}
+
+.watch-player {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #050711;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.watch-player iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.watch-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.watch-links a {
+    padding: 11px 17px;
+    border-radius: 7px;
+    background: linear-gradient(100deg, #9333ea, #0891b2);
+    color: white;
+    font-size: 12px;
+}
+
+.watch-links a:hover {
+    box-shadow: 0 0 15px #06b6d455;
+}
+
 /* RESPONSIVE */
 
-@media(max-width: 1000px) {
+@media (max-width: 1000px) {
     .anime-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -750,7 +881,7 @@ footer > small {
     }
 }
 
-@media(max-width: 700px) {
+@media (max-width: 700px) {
     header {
         padding: 0 5%;
     }
@@ -793,6 +924,16 @@ footer > small {
 
     .hero-visual {
         height: 240px;
+        animation: none;
+    }
+
+    .orbit-one,
+    .orbit-two {
+        animation-duration: 20s;
+    }
+
+    .hero h1 span {
+        animation: none;
     }
 
     .hero-bottom {
@@ -806,6 +947,15 @@ footer > small {
     .anime-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 13px;
+    }
+
+    .anime-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .poster {
+        transition: none;
     }
 
     .section-heading {
@@ -850,215 +1000,15 @@ footer > small {
 
 /* REDUCED MOTION */
 
-@media(prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-        scroll-behavior: auto !important;
-    }
-}
-
-/* ANIVERSE WATCH THEATRE */
-
-.watch-section {
-    background:
-        radial-gradient(ellipse at center, #36135c33, transparent 70%);
-}
-
-.watch-container {
-    background: #11182a;
-    border: 1px solid #a855f755;
-    border-radius: 15px;
-    padding: 25px;
-    min-height: 300px;
-    box-shadow: 0 0 35px #9333ea18;
-}
-
-.watch-placeholder {
-    min-height: 250px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 15px;
-}
-
-.watch-icon {
-    width: 65px;
-    height: 65px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    color: white;
-    font-size: 25px;
-    background: linear-gradient(120deg, #9333ea, #0891b2);
-    box-shadow: 0 0 30px #9333ea66;
-}
-
-.watch-placeholder h3 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 17px;
-}
-
-.watch-placeholder p {
-    color: var(--muted);
-    font-size: 12px;
-    max-width: 450px;
-    line-height: 1.8;
-}
-
-.watch-player {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #050711;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.watch-player iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-}
-
-.watch-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.watch-links a {
-    padding: 11px 17px;
-    border-radius: 7px;
-    background: linear-gradient(100deg, #9333ea, #0891b2);
-    color: white;
-    font-size: 12px;
-}
-
-.watch-episodes {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.watch-episodes a {
-    padding: 13px;
-    background: #ffffff08;
-    border: 1px solid #ffffff18;
-    border-radius: 8px;
-    font-size: 12px;
-    color: white;
-}
-
-.watch-episodes a:hover,
-.watch-links a:hover {
-    border-color: var(--cyan);
-    box-shadow: 0 0 15px #06b6d455;
-}
-
-/* =================================
-   ANIVERSE PERFORMANCE OPTIMIZATION
-================================= */
-
-/* 1. Optimize header blur */
-header {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-}
-
-/* 2. Optimize modal blur */
-.modal {
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-}
-
-/* 3. Optimize mouse light */
-.mouse-light {
-    width: 280px;
-    height: 280px;
-    background: radial-gradient(
-        circle,
-        #a855f725,
-        transparent 70%
-    );
-}
-
-/* 4. Reduce cursor glow rendering */
-.cursor-glow {
-    box-shadow: 0 0 12px #a855f7;
-}
-
-/* 5. Disable expensive particle rendering */
-.mouse-particle {
-    box-shadow: none;
-}
-
-/* 6. Optimize anime cards */
-.anime-card {
-    animation: none;
-    transition:
-        transform .2s ease,
-        border-color .2s ease;
-}
-
-.anime-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px #9333ea22;
-}
-
-/* 7. Optimize poster transitions */
-.poster {
-    transition: transform .25s ease;
-}
-
-/* 8. Reduce heavy hover effects */
-.primary-btn:hover,
-.secondary-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 0 15px #a855f755;
-}
-
-/* 9. Optimize background sections */
-.watch-container {
-    box-shadow: 0 0 20px #9333ea12;
-}
-
-/* 10. Optimize low-end devices */
-@media (max-width: 700px) {
-
-    .hero-visual {
-        animation: none;
-    }
-
-    .orbit-one,
-    .orbit-two {
-        animation-duration: 20s;
-    }
-
-    .hero h1 span {
-        animation: none;
-    }
-
-    .anime-card:hover {
-        transform: none;
-        box-shadow: none;
-    }
-
-    .poster {
-        transition: none;
-    }
-}
-
-/* 11. Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
     *,
     *::before,
     *::after {
         animation: none !important;
         transition: none !important;
-        scroll-behavior: auto !important;
     }
 }
