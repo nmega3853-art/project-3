@@ -958,3 +958,107 @@ footer > small {
     border-color: var(--cyan);
     box-shadow: 0 0 15px #06b6d455;
 }
+
+/* =================================
+   ANIVERSE PERFORMANCE OPTIMIZATION
+================================= */
+
+/* 1. Optimize header blur */
+header {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* 2. Optimize modal blur */
+.modal {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+/* 3. Optimize mouse light */
+.mouse-light {
+    width: 280px;
+    height: 280px;
+    background: radial-gradient(
+        circle,
+        #a855f725,
+        transparent 70%
+    );
+}
+
+/* 4. Reduce cursor glow rendering */
+.cursor-glow {
+    box-shadow: 0 0 12px #a855f7;
+}
+
+/* 5. Disable expensive particle rendering */
+.mouse-particle {
+    box-shadow: none;
+}
+
+/* 6. Optimize anime cards */
+.anime-card {
+    animation: none;
+    transition:
+        transform .2s ease,
+        border-color .2s ease;
+}
+
+.anime-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px #9333ea22;
+}
+
+/* 7. Optimize poster transitions */
+.poster {
+    transition: transform .25s ease;
+}
+
+/* 8. Reduce heavy hover effects */
+.primary-btn:hover,
+.secondary-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 15px #a855f755;
+}
+
+/* 9. Optimize background sections */
+.watch-container {
+    box-shadow: 0 0 20px #9333ea12;
+}
+
+/* 10. Optimize low-end devices */
+@media (max-width: 700px) {
+
+    .hero-visual {
+        animation: none;
+    }
+
+    .orbit-one,
+    .orbit-two {
+        animation-duration: 20s;
+    }
+
+    .hero h1 span {
+        animation: none;
+    }
+
+    .anime-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .poster {
+        transition: none;
+    }
+}
+
+/* 11. Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
