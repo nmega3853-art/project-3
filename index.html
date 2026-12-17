@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,15 +10,9 @@
 
     <meta name="description" content="Welcome to ANIVERSE! Discover trending anime, explore legendary stories, watch official trailers and find your next favourite anime.">
 
-    <meta name="keywords" content="ANIVERSE, anime, trending anime, anime discovery, anime reviews, anime trailers, anime series, anime movies, Japanese animation">
-
     <meta name="author" content="ANIVERSE">
 
     <meta name="robots" content="index, follow">
-
-    <meta name="googlebot" content="index, follow">
-
-    <meta name="language" content="English">
 
     <meta name="application-name" content="ANIVERSE">
 
@@ -27,7 +20,7 @@
     <link rel="canonical" href="https://nmega3853-art.github.io/project-3/">
 
     <!-- OPEN GRAPH / SOCIAL MEDIA SEO -->
-    <meta property="og:title" content="ANIVERSE - Your Anime Universe">
+    <meta property="og:title" content="ANIVERSE - Discover Trending Anime, Reviews & Trailers">
 
     <meta property="og:description" content="Discover anime, explore new worlds and find your next favourite story.">
 
@@ -40,28 +33,32 @@
     <meta property="og:locale" content="en_US">
 
     <!-- TWITTER CARD -->
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary">
 
-    <meta name="twitter:title" content="ANIVERSE - Anime Discovery">
+    <meta name="twitter:title" content="ANIVERSE - Discover Trending Anime, Reviews & Trailers">
 
     <meta name="twitter:description" content="Explore trending anime, discover legendary stories and find your next favourite anime.">
 
-    <!-- FAVICON -->
-    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <!-- FAVICON (inline, so there is no 404 request) -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23080b18'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle' fill='%23a855f7' font-family='sans-serif'%3E%E3%82%A2%3C/text%3E%3C/svg%3E">
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap">
 
     <!-- STYLESHEET -->
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
     <div class="cursor-glow"></div>
     <div class="mouse-light"></div>
 
     <header>
-        <a href="#" class="logo">ANI<span>VERSE</span><small>✦</small></a>
+        <a href="#home" class="logo">ANI<span>VERSE</span><small>✦</small></a>
 
-        <nav>
+        <nav id="mainNav">
             <a href="#home">Home</a>
             <a href="#trending">Trending</a>
             <a href="#discover">Discover</a>
@@ -69,7 +66,7 @@
             <a href="#watch">Watch</a>
         </nav>
 
-        <button class="menu-btn" id="menuBtn">☰</button>
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav">☰</button>
     </header>
 
     <main>
@@ -101,7 +98,7 @@
                 </div>
             </div>
 
-            <div class="hero-visual">
+            <div class="hero-visual" aria-hidden="true">
                 <div class="orbit orbit-one"></div>
                 <div class="orbit orbit-two"></div>
                 <div class="hero-symbol">ア</div>
@@ -134,8 +131,9 @@
             </div>
 
             <div class="search-box">
-                <span>⌕</span>
+                <span aria-hidden="true">⌕</span>
                 <input type="text" id="searchInput"
+                    aria-label="Search anime by name"
                     placeholder="Search anime by name...">
                 <button id="searchBtn">Search</button>
             </div>
@@ -155,7 +153,7 @@
                 <div class="loading">Preparing anime collection...</div>
             </div>
 
-            <button class="load-more" id="loadMore">
+            <button class="load-more" id="loadMore" style="display:none">
                 Load More Anime +
             </button>
         </section>
@@ -202,15 +200,15 @@
         </section>
     </main>
 
-    <div class="modal" id="animeModal">
+    <div class="modal" id="animeModal" role="dialog" aria-modal="true" aria-label="Anime details">
         <div class="modal-content">
-            <button class="close-modal" id="closeModal">✕</button>
+            <button class="close-modal" id="closeModal" aria-label="Close details">✕</button>
             <div id="modalBody"></div>
         </div>
     </div>
 
     <footer>
-        <a href="#" class="logo">ANI<span>VERSE</span><small>✦</small></a>
+        <a href="#home" class="logo">ANI<span>VERSE</span><small>✦</small></a>
         <p>Explore Beyond Reality.</p>
         <small>© 2026 ANIVERSE. Anime data powered by AniList.</small>
     </footer>
@@ -218,4 +216,3 @@
     <script src="script.js"></script>
 </body>
 </html>
-```
