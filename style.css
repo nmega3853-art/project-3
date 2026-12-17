@@ -155,7 +155,9 @@ nav a:hover {
 }
 
 @keyframes textFlow {
-    to { background-position: 200%; }
+    to {
+        background-position: 200%;
+    }
 }
 
 .hero-content > p {
@@ -259,11 +261,15 @@ nav a:hover {
 }
 
 @keyframes rotate {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @keyframes float {
-    to { transform: translateY(-20px); }
+    to {
+        transform: translateY(-20px);
+    }
 }
 
 .floating-label {
@@ -503,6 +509,8 @@ nav a:hover {
     padding: 30px 0;
 }
 
+/* QUOTE SECTION */
+
 .quote-section {
     padding: 85px 20px;
     text-align: center;
@@ -565,8 +573,14 @@ nav a:hover {
 }
 
 @keyframes modalEnter {
-    from { opacity: 0; transform: scale(.94); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+        opacity: 0;
+        transform: scale(.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .close-modal {
@@ -639,7 +653,7 @@ footer > small {
     font-size: 10px;
 }
 
-/* MOUSE EFFECTS */
+/* ANIVERSE MOUSE EFFECTS */
 
 .mouse-light {
     position: fixed;
@@ -651,8 +665,8 @@ footer > small {
     border-radius: 50%;
     background: radial-gradient(
         circle,
-        #a855f72b,
-        #06b6d411 40%,
+        #a855f735,
+        #06b6d420 40%,
         transparent 70%
     );
     pointer-events: none;
@@ -667,8 +681,9 @@ footer > small {
     top: -50px;
     background: #c084fc;
     border-radius: 50%;
-    box-shadow: 0 0 15px #a855f7,
-                0 0 30px #06b6d4;
+    box-shadow:
+        0 0 15px #a855f7,
+        0 0 30px #06b6d4;
     pointer-events: none;
     z-index: 9999;
     transform: translate(-50%, -50%);
@@ -823,11 +838,17 @@ footer > small {
     }
 }
 
-@media(hover: none) {
-    .cursor-glow, .mouse-light, .mouse-particle {
+/* TOUCHSCREEN DEVICES */
+
+@media (hover: none), (pointer: coarse) {
+    .cursor-glow,
+    .mouse-light,
+    .mouse-particle {
         display: none;
     }
 }
+
+/* REDUCED MOTION */
 
 @media(prefers-reduced-motion: reduce) {
     *, *::before, *::after {
