@@ -5,13 +5,13 @@ let currentPage = 1;
 let currentGenre = "";
 let currentSearch = "";
 let discoverAnime = [];
-
 let watchlist = [];
 
 try {
     watchlist = JSON.parse(
         localStorage.getItem("aniverse-watchlist") || "[]"
     );
+
     if (!Array.isArray(watchlist)) watchlist = [];
 } catch {
     watchlist = [];
@@ -23,7 +23,9 @@ const trendingGrid = document.getElementById("trendingGrid");
 const discoverGrid = document.getElementById("discoverGrid");
 const watchlistGrid = document.getElementById("watchlistGrid");
 const loadMoreBtn = document.getElementById("loadMore");
+const watchPanel = document.getElementById("watchPanel");
 
+// ESCAPE HTML
 function escapeHTML(value = "") {
     return String(value).replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -34,10 +36,21 @@ function escapeHTML(value = "") {
     })[char]);
 }
 
+// CLEAN DESCRIPTION
 function cleanDescription(value = "") {
     const temp = document.createElement("div");
     temp.innerHTML = value;
     return temp.textContent || "";
+}
+
+// SAFE URL
+function safeURL(value = "") {
+    try {
+        const url = new URL(value);
+        return url.protocol === "https:" ? url.href : "";
+    } catch {
+        return "";
+    }
 }
 
 // CACHE ANIME
@@ -69,14 +82,17 @@ async function getAnime(
                     sort: $sort
                 ) {
                     id
+
                     title {
                         english
                         romaji
                     }
+
                     coverImage {
                         extraLarge
                         large
                     }
+
                     averageScore
                     episodes
                     seasonYear
@@ -84,6 +100,17 @@ async function getAnime(
                     genres
                     description(asHtml: false)
                     status
+
+                    trailer {
+                        id
+                        site
+                    }
+
+                    externalLinks {
+                        site
+                        url
+                        type
+                    }
                 }
             }
         }
@@ -196,6 +223,7 @@ async function loadTrending() {
 async function loadDiscover(append = false) {
     if (!append) {
         currentPage = 1;
+
         discoverGrid.innerHTML =
             '<p class="loading">Finding anime...</p>';
     } else {
@@ -230,6 +258,7 @@ async function loadDiscover(append = false) {
         discoverGrid.innerHTML = data.map(createCard).join("");
     } else {
         discoverAnime = [...discoverAnime, ...data];
+
         discoverGrid.insertAdjacentHTML(
             "beforeend",
             data.map(createCard).join("")
@@ -372,6 +401,11 @@ function showDetails(id) {
                     ${saved ? "♥ Remove from Watchlist" : "♡ Add to Watchlist"}
                 </button>
 
+                <button class="modal-fav"
+                    onclick="showWatch(${id})">
+                    ▶ Watch & Explore
+                </button>
+
             </div>
         </div>
     `;
@@ -379,6 +413,101 @@ function showDetails(id) {
     const modal = document.getElementById("animeModal");
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
+}
+
+// ANIME WATCH THEATRE
+function showWatch(id) {
+    const anime = window.animeCache[id];
+
+    if (!anime || !watchPanel) return;
+
+    const title = anime.title?.english ||
+        anime.title?.romaji || "Unknown Anime";
+
+    const trailer = anime.trailer;
+
+    const isYouTube = trailer?.site?.toLowerCase() === "youtube";
+    const trailerId = trailer?.id;
+
+    const streamingLinks = (anime.externalLinks || [])
+        .filter(link => link.type === "STREAMING")
+        .map(link => ({
+            site: link.site,
+            url: safeURL(link.url)
+        }))
+        .filter(link => link.url);
+
+    let trailerContent = "";
+
+    if (isYouTube && trailerId) {
+        trailerContent = `
+            <div class="watch-player">
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailerId)}"
+                    title="${escapeHTML(title)} official trailer"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        `;
+    } else {
+        trailerContent = `
+            <div class="watch-placeholder">
+                <div class="watch-icon">▶</div>
+                <h3>Trailer Not Available</h3>
+                <p>
+                    An official trailer is not listed for this anime.
+                    Check the official streaming links below.
+                </p>
+            </div>
+        `;
+    }
+
+    let linksContent = "";
+
+    if (streamingLinks.length) {
+        linksContent = `
+            <div class="watch-links">
+                ${streamingLinks.map(link => `
+                    <a href="${escapeHTML(link.url)}"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        ${escapeHTML(link.site)} ↗
+                    </a>
+                `).join("")}
+            </div>
+        `;
+    } else {
+        linksContent = `
+            <p class="empty">
+                No official streaming links are listed for this anime.
+            </p>
+        `;
+    }
+
+    watchPanel.innerHTML = `
+        <div class="watch-heading">
+            <span class="eyebrow">NOW EXPLORING</span>
+            <h3>${escapeHTML(title)}</h3>
+        </div>
+
+        ${trailerContent}
+
+        <h3 class="watch-subtitle">Official Streaming Platforms</h3>
+
+        ${linksContent}
+
+        <p class="watch-note">
+            Trailers and streaming destinations are provided by
+            AniList. Availability depends on your region and platform.
+        </p>
+    `;
+
+    closeModal();
+
+    document.getElementById("watch")
+        ?.scrollIntoView({ behavior: "smooth" });
 }
 
 // WATCHLIST DISPLAY
