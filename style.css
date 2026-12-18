@@ -1028,3 +1028,204 @@ footer > small {
         transition: none !important;
     }
 }
+
+/* =====================================
+   ANIVERSE OFFICIAL CHANNEL HUB
+===================================== */
+
+.channel-hub {
+    position: relative;
+    overflow: hidden;
+}
+
+.hub-description {
+    color: #a1a1aa;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 650px;
+    margin: -15px 0 30px;
+}
+
+/* LANGUAGE BUTTONS */
+
+.language-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.lang-btn {
+    position: relative;
+    padding: 13px 22px;
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    border-radius: 10px;
+    background: #11182a;
+    color: #cbd5e1;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.lang-btn:hover {
+    border-color: #a855f7;
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(168, 85, 247, 0.15);
+}
+
+.lang-btn.active {
+    background: linear-gradient(135deg, #9333ea, #6d28d9);
+    border-color: #a855f7;
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.25);
+}
+
+/* CHANNEL CONTAINER */
+
+.channel-container {
+    padding: 28px;
+    background: linear-gradient(
+        145deg,
+        rgba(17, 24, 42, 0.95),
+        rgba(8, 11, 24, 0.95)
+    );
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    border-radius: 18px;
+}
+
+.channel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.channel-heading h3 {
+    color: #ffffff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+}
+
+.hub-status {
+    color: #06d6c8;
+    border: 1px solid rgba(6, 214, 200, 0.3);
+    background: rgba(6, 214, 200, 0.08);
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+/* CHANNEL GRID */
+
+.channel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+}
+
+/* CHANNEL CARD - FOR JAVASCRIPT */
+
+.channel-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: #11182a;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 14px;
+    transition: 0.3s ease;
+}
+
+.channel-card:hover {
+    transform: translateY(-5px);
+    border-color: #a855f7;
+    box-shadow: 0 10px 30px rgba(168, 85, 247, 0.12);
+}
+
+.channel-card img {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #20283c;
+    flex-shrink: 0;
+}
+
+.channel-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.channel-info h4 {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.channel-info p {
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.channel-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #a855f7;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.channel-link:hover {
+    color: #06d6c8;
+}
+
+.channel-loading,
+.channel-empty {
+    color: #94a3b8;
+    text-align: center;
+    padding: 35px 10px;
+    font-size: 13px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .language-buttons {
+        gap: 8px;
+    }
+
+    .lang-btn {
+        padding: 10px 13px;
+        font-size: 11px;
+    }
+
+    .channel-container {
+        padding: 17px;
+    }
+
+    .channel-heading h3 {
+        font-size: 14px;
+    }
+
+    .channel-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .channel-card {
+        padding: 15px;
+    }
+
+    .hub-description {
+        font-size: 12px;
+    }
+}
