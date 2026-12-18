@@ -662,3 +662,196 @@ async function initialize() {
 }
 
 initialize();
+
+// =============================================
+// ANIVERSE - OFFICIAL CHANNEL HUB
+// =============================================
+
+const channelData = {
+    tamil: [
+        {
+            name: "Muse India",
+            handle: "@MuseIndiaChannel",
+            description: "Official anime channel. Selected Tamil-dubbed anime titles.",
+            url: "https://www.youtube.com/@MuseIndiaChannel"
+        }
+    ],
+
+    hindi: [
+        {
+            name: "Muse Hindi Dub",
+            handle: "@Muse_HindiDub",
+            description: "Official anime channel featuring Hindi-dubbed content.",
+            url: "https://www.youtube.com/@Muse_HindiDub"
+        },
+        {
+            name: "Ani-One India",
+            handle: "@AniOneIN",
+            description: "Official anime channel with selected Hindi-dubbed titles.",
+            url: "https://www.youtube.com/@AniOneIN"
+        },
+        {
+            name: "Muse India",
+            handle: "@MuseIndiaChannel",
+            description: "Official anime channel with selected Hindi releases.",
+            url: "https://www.youtube.com/@MuseIndiaChannel"
+        }
+    ],
+
+    english: [
+        {
+            name: "Muse Asia",
+            handle: "@MuseAsia",
+            description: "Licensed anime releases, including English-subtitled titles.",
+            url: "https://www.youtube.com/@MuseAsia"
+        },
+        {
+            name: "Ani-One Asia",
+            handle: "@AniOneAsia",
+            description: "Official anime distribution channel by Medialink.",
+            url: "https://www.youtube.com/@AniOneAsia"
+        },
+        {
+            name: "Crunchyroll",
+            handle: "@crunchyroll",
+            description: "Official anime trailers, clips, openings and more.",
+            url: "https://www.youtube.com/@crunchyroll"
+        }
+    ],
+
+    japanese: [
+        {
+            name: "MAPPA CHANNEL",
+            handle: "@MAPPACHANNEL",
+            description: "Official Japanese animation studio channel, featuring anime news and studio videos.",
+            url: "https://www.youtube.com/@MAPPACHANNEL"
+        }
+    ],
+
+    telugu: [
+        {
+            name: "Muse India",
+            handle: "@MuseIndiaChannel",
+            description: "Official anime channel with selected Telugu-dubbed titles.",
+            url: "https://www.youtube.com/@MuseIndiaChannel"
+        }
+    ],
+
+    korean: []
+};
+
+
+// CHANNEL ELEMENTS
+const languageButtons = document.querySelectorAll(".lang-btn");
+const channelGrid = document.getElementById("channelGrid");
+const selectedLanguage = document.getElementById("selectedLanguage");
+
+
+// LANGUAGE NAMES
+const languageNames = {
+    tamil: "Tamil",
+    hindi: "Hindi",
+    english: "English",
+    japanese: "Japanese",
+    telugu: "Telugu",
+    korean: "Korean"
+};
+
+
+// DISPLAY CHANNELS
+function displayChannels(language) {
+
+    if (!channelGrid || !selectedLanguage) return;
+
+    selectedLanguage.textContent =
+        languageNames[language] + " Channels";
+
+    const channels = channelData[language] || [];
+
+    if (channels.length === 0) {
+        channelGrid.innerHTML = `
+            <div class="channel-empty">
+                <h3>No verified channels listed yet.</h3>
+                <p>
+                    We haven't added a verified official
+                    YouTube channel for this language.
+                </p>
+            </div>
+        `;
+        return;
+    }
+
+    channelGrid.innerHTML = channels.map(channel => {
+
+        const safeLink = safeURL(channel.url);
+
+        if (!safeLink) return "";
+
+        const avatarURL =
+            "https://ui-avatars.com/api/?name=" +
+            encodeURIComponent(channel.name) +
+            "&background=11182a&color=a855f7&size=128";
+
+        return `
+            <article class="channel-card">
+
+                <img
+                    src="${avatarURL}"
+                    alt="${escapeHTML(channel.name)} logo"
+                    loading="lazy"
+                >
+
+                <div class="channel-info">
+
+                    <h4>${escapeHTML(channel.name)}</h4>
+
+                    <p>${escapeHTML(channel.description)}</p>
+
+                    <a
+                        class="channel-link"
+                        href="${escapeHTML(safeLink)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Visit Channel ↗
+                    </a>
+
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+}
+
+
+// LANGUAGE BUTTON CLICK
+languageButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        languageButtons.forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        const language = button.dataset.language;
+
+        displayChannels(language);
+
+    });
+
+});
+
+
+// INITIAL CHANNEL LOAD
+function initializeChannelHub() {
+
+    if (!channelGrid) return;
+
+    displayChannels("tamil");
+
+}
+
+initializeChannelHub();
