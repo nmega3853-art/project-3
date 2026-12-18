@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,35 +12,26 @@
     <meta name="description" content="Welcome to ANIVERSE! Discover trending anime, explore legendary stories, watch official trailers and find your next favourite anime.">
 
     <meta name="author" content="ANIVERSE">
-
     <meta name="robots" content="index, follow">
-
     <meta name="application-name" content="ANIVERSE">
 
     <!-- CANONICAL URL -->
     <link rel="canonical" href="https://nmega3853-art.github.io/project-3/">
 
-    <!-- OPEN GRAPH / SOCIAL MEDIA SEO -->
+    <!-- OPEN GRAPH -->
     <meta property="og:title" content="ANIVERSE - Discover Trending Anime, Reviews & Trailers">
-
     <meta property="og:description" content="Discover anime, explore new worlds and find your next favourite story.">
-
     <meta property="og:type" content="website">
-
     <meta property="og:url" content="https://nmega3853-art.github.io/project-3/">
-
     <meta property="og:site_name" content="ANIVERSE">
-
     <meta property="og:locale" content="en_US">
 
     <!-- TWITTER CARD -->
     <meta name="twitter:card" content="summary">
-
     <meta name="twitter:title" content="ANIVERSE - Discover Trending Anime, Reviews & Trailers">
-
     <meta name="twitter:description" content="Explore trending anime, discover legendary stories and find your next favourite anime.">
 
-    <!-- FAVICON (inline, so there is no 404 request) -->
+    <!-- FAVICON -->
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23080b18'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle' fill='%23a855f7' font-family='sans-serif'%3E%E3%82%A2%3C/text%3E%3C/svg%3E">
 
     <!-- FONTS -->
@@ -50,11 +42,13 @@
     <!-- STYLESHEET -->
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="cursor-glow"></div>
     <div class="mouse-light"></div>
 
+    <!-- HEADER -->
     <header>
         <a href="#home" class="logo">ANI<span>VERSE</span><small>✦</small></a>
 
@@ -64,14 +58,22 @@
             <a href="#discover">Discover</a>
             <a href="#watchlist">Watchlist</a>
             <a href="#watch">Watch</a>
+            <a href="#channel-hub">Channels</a>
         </nav>
 
-        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+        <button class="menu-btn" id="menuBtn"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="mainNav">☰</button>
     </header>
 
     <main>
+
+        <!-- HERO SECTION -->
         <section class="hero" id="home">
+
             <div class="hero-content">
+
                 <div class="hero-tag">
                     <span class="live-dot"></span>
                     YOUR ANIME UNIVERSE
@@ -96,6 +98,7 @@
                     <div><strong>01</strong><small>Universe</small></div>
                     <div><strong>100%</strong><small>Adventure</small></div>
                 </div>
+
             </div>
 
             <div class="hero-visual" aria-hidden="true">
@@ -106,23 +109,32 @@
             </div>
 
             <div class="hero-bottom">SCROLL TO EXPLORE ↓</div>
+
         </section>
 
+
+        <!-- TRENDING ANIME -->
         <section class="section" id="trending">
+
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">WHAT'S POPULAR</span>
                     <h2>Trending <span>Anime.</span></h2>
                 </div>
+
                 <a href="#discover" class="view-link">Discover All ↗</a>
             </div>
 
             <div class="anime-grid" id="trendingGrid">
                 <div class="loading">Loading trending anime...</div>
             </div>
+
         </section>
 
+
+        <!-- DISCOVER ANIME -->
         <section class="section discover-section" id="discover">
+
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">FIND YOUR NEXT ADVENTURE</span>
@@ -132,9 +144,11 @@
 
             <div class="search-box">
                 <span aria-hidden="true">⌕</span>
+
                 <input type="text" id="searchInput"
                     aria-label="Search anime by name"
                     placeholder="Search anime by name...">
+
                 <button id="searchBtn">Search</button>
             </div>
 
@@ -156,9 +170,13 @@
             <button class="load-more" id="loadMore" style="display:none">
                 Load More Anime +
             </button>
+
         </section>
 
+
+        <!-- WATCHLIST -->
         <section class="watchlist-section section" id="watchlist">
+
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">YOUR PERSONAL COLLECTION</span>
@@ -169,9 +187,13 @@
             <div class="anime-grid" id="watchlistGrid">
                 <p class="empty">Your watchlist is waiting for anime!</p>
             </div>
+
         </section>
 
+
+        <!-- ANIME WATCH -->
         <section class="section watch-section" id="watch">
+
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">YOUR ANIME THEATRE</span>
@@ -180,39 +202,153 @@
             </div>
 
             <div class="watch-container" id="watchPanel">
+
                 <div class="watch-placeholder">
                     <div class="watch-icon">▶</div>
+
                     <h3>Welcome to ANIVERSE Theatre</h3>
+
                     <p>
                         Select an anime from Discover and explore
                         its official trailers and streaming options.
                     </p>
                 </div>
+
             </div>
+
         </section>
 
+
+        <!-- ================================= -->
+        <!-- ANIVERSE OFFICIAL CHANNEL HUB -->
+        <!-- ================================= -->
+
+        <section class="section channel-hub" id="channel-hub">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">WATCH ANIME IN YOUR LANGUAGE</span>
+                    <h2>Official <span>Channel Hub.</span></h2>
+                </div>
+            </div>
+
+            <p class="hub-description">
+                Discover official anime YouTube channels
+                and explore anime content in your favourite language.
+            </p>
+
+
+            <!-- LANGUAGE BUTTONS -->
+
+            <div class="language-buttons">
+
+                <button class="lang-btn active" data-language="tamil">
+                    🇮🇳 Tamil
+                </button>
+
+                <button class="lang-btn" data-language="hindi">
+                    🇮🇳 Hindi
+                </button>
+
+                <button class="lang-btn" data-language="english">
+                    🇬🇧 English
+                </button>
+
+                <button class="lang-btn" data-language="japanese">
+                    🇯🇵 Japanese
+                </button>
+
+                <button class="lang-btn" data-language="telugu">
+                    🇮🇳 Telugu
+                </button>
+
+                <button class="lang-btn" data-language="korean">
+                    🇰🇷 Korean
+                </button>
+
+            </div>
+
+
+            <!-- CHANNEL DISPLAY -->
+
+            <div class="channel-container" id="channelContainer">
+
+                <div class="channel-heading">
+
+                    <h3 id="selectedLanguage">
+                        Tamil Channels
+                    </h3>
+
+                    <span class="hub-status">
+                        OFFICIAL HUB
+                    </span>
+
+                </div>
+
+                <div class="channel-grid" id="channelGrid">
+
+                    <div class="loading">
+                        Loading official channels...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- QUOTE SECTION -->
         <section class="quote-section">
+
             <div class="quote-symbol">✦</div>
-            <p>Every universe has a story.<br>
+
+            <p>
+                Every universe has a story.<br>
                 <span>Find yours.</span>
             </p>
+
             <small>WELCOME TO ANIVERSE</small>
+
         </section>
+
     </main>
 
-    <div class="modal" id="animeModal" role="dialog" aria-modal="true" aria-label="Anime details">
+
+    <!-- ANIME MODAL -->
+    <div class="modal" id="animeModal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Anime details">
+
         <div class="modal-content">
-            <button class="close-modal" id="closeModal" aria-label="Close details">✕</button>
+
+            <button class="close-modal" id="closeModal"
+                aria-label="Close details">✕</button>
+
             <div id="modalBody"></div>
+
         </div>
+
     </div>
 
+
+    <!-- FOOTER -->
     <footer>
+
         <a href="#home" class="logo">ANI<span>VERSE</span><small>✦</small></a>
+
         <p>Explore Beyond Reality.</p>
-        <small>© 2026 ANIVERSE. Anime data powered by AniList.</small>
+
+        <small>
+            © 2026 ANIVERSE. Anime data powered by AniList.
+        </small>
+
     </footer>
 
+
+    <!-- JAVASCRIPT -->
     <script src="script.js"></script>
+
 </body>
 </html>
